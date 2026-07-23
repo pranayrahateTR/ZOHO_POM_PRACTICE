@@ -49,7 +49,7 @@ pipeline {
                 echo 'Installing project dependencies...'
                 bat '''
                     %PIP_BIN% install -r requirements.txt
-                    %PIP_BIN% install allure-pytest
+                    %PIP_BIN% install allure-pytest pytest-html
                 '''
             }
         }
