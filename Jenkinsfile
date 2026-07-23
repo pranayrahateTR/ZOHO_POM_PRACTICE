@@ -67,6 +67,11 @@ pipeline {
         stage('Run Tests') {
             steps {
                 echo "Running tests on ${params.BROWSER} browser in ${params.TEST_ENV} environment..."
+                bat '''
+                    if not exist logs mkdir logs
+                    if not exist screenshot mkdir screenshot
+                    if not exist allure-results mkdir allure-results
+                '''
                 bat """
                     %PYTEST_BIN% %TEST_PATH% ^
                         -v ^
