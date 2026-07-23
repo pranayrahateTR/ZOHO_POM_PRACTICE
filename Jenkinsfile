@@ -39,7 +39,7 @@ pipeline {
                 bat '''
                     if exist .venv rmdir /s /q .venv
                     python -m venv .venv
-                    %PIP_BIN% install --upgrade pip
+                    %PYTHON_BIN% -m pip install --upgrade pip
                 '''
             }
         }
@@ -125,40 +125,52 @@ pipeline {
 
         success {
             echo 'Build succeeded! All tests passed.'
-            emailext (
-                subject: "SUCCESS: Job '${env.JOB_NAME} [${env.BUILD_NUMBER}]'",
-                body: """
-                    <p><b>Build Status: SUCCESS ✅</b></p>
-                    <p>Job: ${env.JOB_NAME}</p>
-                    <p>Build Number: ${env.BUILD_NUMBER}</p>
-                    <p>Browser: ${params.BROWSER}</p>
-                    <p>Environment: ${params.TEST_ENV}</p>
-                    <p>Check console output at: <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
-                    <p>View Allure Report: <a href="${env.BUILD_URL}allure">${env.BUILD_URL}allure</a></p>
-                """,
-                to: 'pranay.rahate@thomsonreuters.com',
-                mimeType: 'text/html'
-            )
+            script {
+                try {
+                    emailext (
+                        subject: "SUCCESS: Job '${env.JOB_NAME} [${env.BUILD_NUMBER}]'",
+                        body: """
+                            <p><b>Build Status: SUCCESS ✅</b></p>
+                            <p>Job: ${env.JOB_NAME}</p>
+                            <p>Build Number: ${env.BUILD_NUMBER}</p>
+                            <p>Browser: ${params.BROWSER}</p>
+                            <p>Environment: ${params.TEST_ENV}</p>
+                            <p>Check console output at: <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
+                            <p>View Allure Report: <a href="${env.BUILD_URL}allure">${env.BUILD_URL}allure</a></p>
+                        """,
+                        to: 'pranay.rahate@thomsonreuters.com',
+                        mimeType: 'text/html'
+                    )
+                } catch (Exception e) {
+                    echo "Failed to send email notification: ${e.message}"
+                }
+            }
         }
 
         failure {
             echo 'Build failed! Some tests did not pass.'
-            emailext (
-                subject: "FAILURE: Job '${env.JOB_NAME} [${env.BUILD_NUMBER}]'",
-                body: """
-                    <p><b>Build Status: FAILURE ❌</b></p>
-                    <p>Job: ${env.JOB_NAME}</p>
-                    <p>Build Number: ${env.BUILD_NUMBER}</p>
-                    <p>Browser: ${params.BROWSER}</p>
-                    <p>Environment: ${params.TEST_ENV}</p>
-                    <p>Check console output at: <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
-                    <p>View Test Report: <a href="${env.BUILD_URL}HTML_20Test_20Report">${env.BUILD_URL}HTML_20Test_20Report</a></p>
-                    <p>Screenshots: <a href="${env.BUILD_URL}artifact/screenshot">${env.BUILD_URL}artifact/screenshot</a></p>
-                """,
-                to: 'pranay.rahate@thomsonreuters.com',
-                mimeType: 'text/html',
-                attachLog: true
-            )
+            script {
+                try {
+                    emailext (
+                        subject: "FAILURE: Job '${env.JOB_NAME} [${env.BUILD_NUMBER}]'",
+                        body: """
+                            <p><b>Build Status: FAILURE ❌</b></p>
+                            <p>Job: ${env.JOB_NAME}</p>
+                            <p>Build Number: ${env.BUILD_NUMBER}</p>
+                            <p>Browser: ${params.BROWSER}</p>
+                            <p>Environment: ${params.TEST_ENV}</p>
+                            <p>Check console output at: <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
+                            <p>View Test Report: <a href="${env.BUILD_URL}HTML_20Test_20Report">${env.BUILD_URL}HTML_20Test_20Report</a></p>
+                            <p>Screenshots: <a href="${env.BUILD_URL}artifact/screenshot">${env.BUILD_URL}artifact/screenshot</a></p>
+                        """,
+                        to: 'pranay.rahate@thomsonreuters.com',
+                        mimeType: 'text/html',
+                        attachLog: true
+                    )
+                } catch (Exception e) {
+                    echo "Failed to send email notification: ${e.message}"
+                }
+            }
         }
 
         unstable {
